@@ -1,0 +1,112 @@
+[
+  {
+    "id": "BUS-501",
+    "type": "bus",
+    "route": "Koramangala → MG Road → Hebbal",
+    "current_location": "Koramangala",
+    "next_stop": "MG Road",
+    "arrival_time": "5 mins",
+    "seats_available": 12,
+    "total_seats": 40,
+    "status": "available"
+  },
+  {
+    "id": "BUS-302",
+    "type": "bus",
+    "route": "Electronic City → Silk Board → Jayanagar",
+    "current_location": "Electronic City",
+    "next_stop": "Silk Board",
+    "arrival_time": "3 mins",
+    "seats_available": 5,
+    "total_seats": 40,
+    "status": "limited"
+  },
+  {
+    "id": "METRO-001",
+    "type": "metro",
+    "route": "Purple Line: Whitefield → MG Road",
+    "current_location": "Indiranagar",
+    "next_stop": "MG Road",
+    "arrival_time": "2 mins",
+    "seats_available": 45,
+    "total_seats": 200,
+    "status": "available"
+  },
+  {
+    "id": "BUS-714",
+    "type": "bus",
+    "route": "Banashankari → JP Nagar → Silk Board",
+    "current_location": "JP Nagar",
+    "next_stop": "Silk Board",
+    "arrival_time": "8 mins",
+    "seats_available": 0,
+    "total_seats": 40,
+    "status": "full"
+  },
+  {
+    "id": "METRO-002",
+    "type": "metro",
+    "route": "Green Line: Yelahanka → Silk Board",
+    "current_location": "Hebbal",
+    "next_stop": "Majestic",
+    "arrival_time": "4 mins",
+    "seats_available": 80,
+    "total_seats": 200,
+    "status": "available"
+  },
+  {
+    "id": "BUS-208",
+    "type": "bus",
+    "route": "Marathahalli → Whitefield → Electronic City",
+    "current_location": "Marathahalli",
+    "next_stop": "Whitefield",
+    "arrival_time": "6 mins",
+    "seats_available": 18,
+    "total_seats": 40,
+    "status": "available"
+  },
+  {
+    "id": "BUS-435",
+    "type": "bus",
+    "route": "Hebbal → Yeshwanthpur → Majestic",
+    "current_location": "Yeshwanthpur",
+    "next_stop": "Majestic",
+    "arrival_time": "10 mins",
+    "seats_available": 3,
+    "total_seats": 40,
+    "status": "limited"
+  },
+  {
+    "id": "METRO-003",
+    "type": "metro",
+    "route": "Purple Line: MG Road → Baiyappanahalli",
+    "current_location": "MG Road",
+    "next_stop": "Trinity",
+    "arrival_time": "1 min",
+    "seats_available": 120,
+    "total_seats": 200,
+    "status": "available"
+  },
+  {
+    "id": "BUS-619",
+    "type": "bus",
+    "route": "Indiranagar → Koramangala → JP Nagar",
+    "current_location": "Koramangala",
+    "next_stop": "JP Nagar",
+    "arrival_time": "7 mins",
+    "seats_available": 22,
+    "total_seats": 40,
+    "status": "available"
+  },
+  {
+    "id": "BUS-890",
+    "type": "bus",
+    "route": "Yelahanka → Hebbal → MG Road",
+    "current_location": "Hebbal",
+    "next_stop": "MG Road",
+    "arrival_time": "12 mins",
+    "seats_available": 0,
+    "total_seats": 40,
+    "status": "full"
+  }
+]

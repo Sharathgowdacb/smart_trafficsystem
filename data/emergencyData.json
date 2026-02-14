@@ -1,0 +1,77 @@
+[
+  {
+    "id": "EMG-001",
+    "vehicle_type": "Ambulance",
+    "current_location": "Koramangala",
+    "destination": "Victoria Hospital",
+    "priority": "critical",
+    "route": [
+      {"lat": 12.9352, "lng": 77.6245},
+      {"lat": 12.9456, "lng": 77.6145},
+      {"lat": 12.9556, "lng": 77.6045},
+      {"lat": 12.9656, "lng": 77.5945}
+    ],
+    "estimated_time": "8 mins",
+    "status": "active"
+  },
+  {
+    "id": "EMG-002",
+    "vehicle_type": "Fire Truck",
+    "current_location": "Electronic City",
+    "destination": "Silk Board",
+    "priority": "high",
+    "route": [
+      {"lat": 12.8456, "lng": 77.6603},
+      {"lat": 12.8756, "lng": 77.6403},
+      {"lat": 12.9056, "lng": 77.6303},
+      {"lat": 12.9174, "lng": 77.6226}
+    ],
+    "estimated_time": "12 mins",
+    "status": "active"
+  },
+  {
+    "id": "EMG-003",
+    "vehicle_type": "Police",
+    "current_location": "Whitefield",
+    "destination": "Marathahalli",
+    "priority": "medium",
+    "route": [
+      {"lat": 12.9698, "lng": 77.7499},
+      {"lat": 12.9648, "lng": 77.7299},
+      {"lat": 12.9611, "lng": 77.7099},
+      {"lat": 12.9591, "lng": 77.6974}
+    ],
+    "estimated_time": "6 mins",
+    "status": "standby"
+  },
+  {
+    "id": "EMG-004",
+    "vehicle_type": "Ambulance",
+    "current_location": "Hebbal",
+    "destination": "Apollo Hospital",
+    "priority": "critical",
+    "route": [
+      {"lat": 13.0358, "lng": 77.5970},
+      {"lat": 13.0258, "lng": 77.6070},
+      {"lat": 13.0158, "lng": 77.6170},
+      {"lat": 13.0058, "lng": 77.6270}
+    ],
+    "estimated_time": "10 mins",
+    "status": "active"
+  },
+  {
+    "id": "EMG-005",
+    "vehicle_type": "Fire Truck",
+    "current_location": "Jayanagar",
+    "destination": "JP Nagar",
+    "priority": "high",
+    "route": [
+      {"lat": 12.9250, "lng": 77.5838},
+      {"lat": 12.9200, "lng": 77.5838},
+      {"lat": 12.9150, "lng": 77.5838},
+      {"lat": 12.9081, "lng": 77.5850}
+    ],
+    "estimated_time": "5 mins",
+    "status": "standby"
+  }
+]

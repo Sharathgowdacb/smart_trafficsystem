@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "area": "MG Road",
+    "lat": 12.9756,
+    "lng": 77.6050,
+    "traffic_level": "High",
+    "vehicle_count": 320,
+    "average_speed": 15,
+    "congestion_percentage": 85
+  },
+  {
+    "id": 2,
+    "area": "Koramangala",
+    "lat": 12.9352,
+    "lng": 77.6245,
+    "traffic_level": "Medium",
+    "vehicle_count": 185,
+    "average_speed": 25,
+    "congestion_percentage": 55
+  },
+  {
+    "id": 3,
+    "area": "Indiranagar",
+    "lat": 12.9719,
+    "lng": 77.6412,
+    "traffic_level": "Low",
+    "vehicle_count": 95,
+    "average_speed": 40,
+    "congestion_percentage": 25
+  },
+  {
+    "id": 4,
+    "area": "Electronic City",
+    "lat": 12.8456,
+    "lng": 77.6603,
+    "traffic_level": "High",
+    "vehicle_count": 410,
+    "average_speed": 12,
+    "congestion_percentage": 90
+  },
+  {
+    "id": 5,
+    "area": "Whitefield",
+    "lat": 12.9698,
+    "lng": 77.7499,
+    "traffic_level": "Medium",
+    "vehicle_count": 220,
+    "average_speed": 30,
+    "congestion_percentage": 60
+  },
+  {
+    "id": 6,
+    "area": "Hebbal",
+    "lat": 13.0358,
+    "lng": 77.5970,
+    "traffic_level": "High",
+    "vehicle_count": 350,
+    "average_speed": 18,
+    "congestion_percentage": 82
+  },
+  {
+    "id": 7,
+    "area": "Jayanagar",
+    "lat": 12.9250,
+    "lng": 77.5838,
+    "traffic_level": "Low",
+    "vehicle_count": 110,
+    "average_speed": 38,
+    "congestion_percentage": 30
+  },
+  {
+    "id": 8,
+    "area": "Marathahalli",
+    "lat": 12.9591,
+    "lng": 77.6974,
+    "traffic_level": "High",
+    "vehicle_count": 390,
+    "average_speed": 14,
+    "congestion_percentage": 88
+  },
+  {
+    "id": 9,
+    "area": "JP Nagar",
+    "lat": 12.9081,
+    "lng": 77.5850,
+    "traffic_level": "Medium",
+    "vehicle_count": 165,
+    "average_speed": 28,
+    "congestion_percentage": 50
+  },
+  {
+    "id": 10,
+    "area": "Banashankari",
+    "lat": 12.9250,
+    "lng": 77.5482,
+    "traffic_level": "Low",
+    "vehicle_count": 88,
+    "average_speed": 42,
+    "congestion_percentage": 22
+  },
+  {
+    "id": 11,
+    "area": "Silk Board",
+    "lat": 12.9174,
+    "lng": 77.6226,
+    "traffic_level": "High",
+    "vehicle_count": 450,
+    "average_speed": 10,
+    "congestion_percentage": 95
+  },
+  {
+    "id": 12,
+    "area": "Yelahanka",
+    "lat": 13.1007,
+    "lng": 77.5963,
+    "traffic_level": "Medium",
+    "vehicle_count": 175,
+    "average_speed": 32,
+    "congestion_percentage": 45
+  }
+]

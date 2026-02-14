@@ -1,0 +1,22 @@
+{
+  "trafficByArea": {
+    "labels": ["MG Road", "Koramangala", "Electronic City", "Whitefield", "Hebbal", "Silk Board", "Marathahalli", "JP Nagar"],
+    "data": [320, 185, 410, 220, 350, 450, 390, 165]
+  },
+  "peakHourCongestion": {
+    "labels": ["6 AM", "8 AM", "10 AM", "12 PM", "2 PM", "4 PM", "6 PM", "8 PM", "10 PM"],
+    "data": [45, 85, 70, 55, 50, 65, 95, 75, 40]
+  },
+  "vehicleDensity": {
+    "labels": ["Cars", "Buses", "Bikes", "Trucks", "Auto Rickshaws"],
+    "data": [45, 15, 25, 8, 7]
+  },
+  "averageSpeeds": {
+    "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "data": [28, 26, 25, 24, 22, 35, 40]
+  },
+  "incidentsByType": {
+    "labels": ["Accidents", "Road Blocks", "Vehicle Breakdown", "Weather", "Events"],
+    "data": [12, 8, 15, 3, 5]
+  }
+}

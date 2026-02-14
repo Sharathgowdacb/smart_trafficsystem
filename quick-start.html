@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Start - Smart Traffic AI</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+        .step {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00d4ff;
+        }
+        .step h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+        .btn {
+            display: inline-block;
+            background: #00d4ff;
+            color: #0a0e27;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 20px auto;
+            display: block;
+            width: fit-content;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #00b8e6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.4);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .feature i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #00ff88;
+        }
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        .warning {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid #ffd700;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🚦 Smart Traffic AI</h1>
+        <p style="text-align: center; font-size: 1.2rem; margin-bottom: 30px;">
+            Welcome to the Smart Traffic Management System!
+        </p>
+
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-map-marked-alt"></i>
+                <div>Live Traffic Map</div>
+            </div>
+            <div class="feature">
+                <i class="fas fa-route"></i>
+                <div>Route Planner</div>
+            </div>
+            <div class="feature">
+                <i class="fas fa-bus"></i>
+                <div>Public Transport</div>
+            </div>
+            <div class="feature">
+                <i class="fas fa-ambulance"></i>
+                <div>Emergency Mode</div>
+            </div>
+            <div class="feature">
+                <i class="fas fa-chart-bar"></i>
+                <div>Analytics</div>
+            </div>
+            <div class="feature">
+                <i class="fas fa-bell"></i>
+                <div>Live Alerts</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>📋 What You'll Experience</h3>
+            <ul>
+                <li>Real-time traffic monitoring with color-coded zones</li>
+                <li>Intelligent route planning with traffic predictions</li>
+                <li>Public transport tracking (buses & metro)</li>
+                <li>Emergency vehicle priority routing</li>
+                <li>Comprehensive traffic analytics with charts</li>
+                <li>Automated notification system</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h3>🚀 Getting Started</h3>
+            <p><strong>Option 1: Direct Opening (Easiest)</strong></p>
+            <p>Simply open <code>index.html</code> in your web browser</p>
+            
+            <p style="margin-top: 15px;"><strong>Option 2: Local Server (If CORS issues occur)</strong></p>
+            <p>Run one of these commands in the project folder:</p>
+            <ul>
+                <li>Python: <code>python -m http.server 8000</code></li>
+                <li>Node.js: <code>npx http-server -p 8000</code></li>
+                <li>PHP: <code>php -S localhost:8000</code></li>
+            </ul>
+            <p>Then open: <code>http://localhost:8000</code></p>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Note:</strong> This system uses sample/dummy data for demonstration purposes. 
+            No real-time APIs or external services are required. All data is stored locally in JSON files.
+        </div>
+
+        <div class="step">
+            <h3>📱 Features Overview</h3>
+            <ul>
+                <li><strong>Home Dashboard:</strong> Overview of traffic status, emergency vehicles, and transport</li>
+                <li><strong>Traffic Map:</strong> Interactive map with 12 traffic monitoring locations</li>
+                <li><strong>Route Planner:</strong> Calculate routes between 8+ predefined locations</li>
+                <li><strong>Public Transport:</strong> Track 10 buses and metro trains in real-time</li>
+                <li><strong>Emergency Mode:</strong> Monitor 5 emergency vehicles with priority routing</li>
+                <li><strong>Analytics:</strong> View traffic data through interactive charts</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h3>💡 Tips</h3>
+            <ul>
+                <li>Click on map markers to see detailed traffic information</li>
+                <li>Notifications appear automatically every 8 seconds</li>
+                <li>Toggle emergency mode to see priority vehicle routing</li>
+                <li>Try different routes in the Route Planner</li>
+                <li>Check analytics for traffic patterns and insights</li>
+                <li>Responsive design works on mobile, tablet, and desktop</li>
+            </ul>
+        </div>
+
+        <a href="index.html" class="btn">
+            <i class="fas fa-play"></i> Launch Dashboard
+        </a>
+
+        <p style="text-align: center; margin-top: 30px; font-size: 0.9rem; opacity: 0.8;">
+            Built with React, Leaflet.js, Chart.js | Dark Theme Optimized
+        </p>
+    </div>
+</body>
+</html>
