@@ -26,8 +26,8 @@
     "estimated_time": "8 mins",
     "status": "active",
     "vehicle_id": "KA 01 6552",
-    "route_cleared": false,
-    "route_cleared_at": null
+    "route_cleared": true,
+    "route_cleared_at": "2026-02-19T05:36:02.272Z"
   },
   {
     "id": "EMG-002",

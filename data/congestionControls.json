@@ -2,8 +2,8 @@
   {
     "id": 1,
     "area": "MG Road",
-    "controlled": true,
-    "controlled_at": "2026-02-18T17:52:41.902Z"
+    "controlled": false,
+    "controlled_at": null
   },
   {
     "id": 2,
@@ -68,7 +68,7 @@
   {
     "id": 12,
     "area": "Yelahanka",
-    "controlled": true,
-    "controlled_at": "2026-02-18T18:12:05.926Z"
+    "controlled": false,
+    "controlled_at": null
   }
 ]
