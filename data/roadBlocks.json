@@ -1,0 +1,14 @@
+[
+  {
+    "id": "RB-001",
+    "location": "Main Bazaar",
+    "duration": "2 hours",
+    "officer": "Officer Smith"
+  },
+  {
+    "id": "RB-006",
+    "location": "Hebbal",
+    "duration": "1 hour",
+    "officer": "Officer Nair"
+  }
+]

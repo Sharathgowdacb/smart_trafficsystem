@@ -108,6 +108,16 @@ Traffic_prob_solv/
 ### Option 2: Local Server (Recommended)
 If you encounter CORS issues with JSON files, use a local server:
 
+### Option 3: Full App Server (Required for Police Profile Save)
+To use police profile update features (name, designation, station, city, profile picture), run the Node backend:
+
+```bash
+npm install
+npm start
+```
+
+Then open: `http://localhost:8000`
+
 **Using Python:**
 ```bash
 # Python 3

@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "email": "public@gmail.com",
+    "password": "1234",
+    "role": "public",
+    "name": "John Public"
+  },
+  {
+    "id": 2,
+    "email": "police@gmail.com",
+    "password": "admin123",
+    "role": "police",
+    "name": "Officer Smith"
+  },
+  {
+    "id": 3,
+    "email": "user@example.com",
+    "password": "password123",
+    "role": "public",
+    "name": "Jane Commuter"
+  },
+  {
+    "id": 4,
+    "email": "traffic@gmail.com",
+    "password": "traffic456",
+    "role": "police",
+    "name": "Traffic Control"
+  }
+]

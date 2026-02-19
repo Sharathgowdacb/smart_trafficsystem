@@ -1,0 +1,26 @@
+[
+  {
+    "id": "main-road",
+    "name": "Main Road Signal",
+    "state": "green",
+    "updated_at": "2026-02-18T18:29:39.026Z"
+  },
+  {
+    "id": "airport-rd",
+    "name": "Airport Rd Signal",
+    "state": "green",
+    "updated_at": "2026-02-18T17:41:34.133Z"
+  },
+  {
+    "id": "tech-park",
+    "name": "Tech Park Signal",
+    "state": "green",
+    "updated_at": "2026-02-18T17:41:34.133Z"
+  },
+  {
+    "id": "cbd",
+    "name": "CBD Signal",
+    "state": "green",
+    "updated_at": "2026-02-18T17:41:34.133Z"
+  }
+]

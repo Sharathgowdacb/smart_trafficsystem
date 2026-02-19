@@ -1,10 +1,20 @@
 const { useState, useEffect, useRef } = React;
 
+// Check Authentication
+(function() {
+    const session = getCurrentSession();
+    if (!session) {
+        window.location.href = 'login.html';
+        return;
+    }
+})();
+
 // Main App Component
 function App() {
     const [currentPage, setCurrentPage] = useState('home');
     const [menuOpen, setMenuOpen] = useState(false);
     const [notifications, setNotifications] = useState([]);
+    const [userSession, setUserSession] = useState(null);
 
     // Notification Generator
     useEffect(() => {
@@ -36,8 +46,15 @@ function App() {
 
     return (
         <div className="app">
-            <Navbar currentPage={currentPage} setCurrentPage={setCurrentPage} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-            <NotificationPanel notifications={notifications} removeNotification={removeNotification} />
+            <Navbar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                menuOpen={menuOpen}
+                setMenuOpen={setMenuOpen}
+                userSession={userSession}
+                notifications={notifications}
+                removeNotification={removeNotification}
+            />
             <div className="container">
                 {currentPage === 'home' && <HomePage />}
                 {currentPage === 'traffic-map' && <TrafficMapPage />}
@@ -51,7 +68,25 @@ function App() {
 }
 
 // Navbar Component
-function Navbar({ currentPage, setCurrentPage, menuOpen, setMenuOpen }) {
+function Navbar({ currentPage, setCurrentPage, menuOpen, setMenuOpen, userSession, notifications, removeNotification }) {
+    const session = getCurrentSession();
+    const [showNotifications, setShowNotifications] = useState(false);
+    const [unreadCount, setUnreadCount] = useState(0);
+
+    useEffect(() => {
+        if (!showNotifications) {
+            setUnreadCount(notifications.length);
+        }
+    }, [notifications, showNotifications]);
+
+    const toggleNotifications = () => {
+        const nextState = !showNotifications;
+        setShowNotifications(nextState);
+        if (nextState) {
+            setUnreadCount(0);
+        }
+    };
+
     const menuItems = [
         { id: 'home', label: 'Home', icon: 'fa-home' },
         { id: 'traffic-map', label: 'Traffic Map', icon: 'fa-map-marked-alt' },
@@ -83,6 +118,66 @@ function Navbar({ currentPage, setCurrentPage, menuOpen, setMenuOpen }) {
                         <i className={`fas ${item.icon}`}></i> {item.label}
                     </li>
                 ))}
+                <li className="notification-nav-item">
+                    <button className="notification-bell" onClick={toggleNotifications}>
+                        <i className="fas fa-bell"></i>
+                        {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
+                    </button>
+                    {showNotifications && (
+                        <div className="notification-dropdown">
+                            <div className="notification-dropdown-header">
+                                <span>Notifications</span>
+                                <button className="notification-clear" onClick={() => setUnreadCount(0)}>
+                                    Mark Read
+                                </button>
+                            </div>
+                            {notifications.length === 0 && (
+                                <div className="notification-dropdown-empty">No notifications yet</div>
+                            )}
+                            {notifications.map(notification => (
+                                <div key={notification.id} className={`notification ${notification.type}`}>
+                                    <div className="notification-header">
+                                        <div>
+                                            <div className="notification-title">
+                                                <i className={`fas ${notification.type === 'danger' ? 'fa-exclamation-circle' : notification.type === 'warning' ? 'fa-exclamation-triangle' : 'fa-check-circle'}`}></i>
+                                                {' '}{notification.title}
+                                            </div>
+                                            <div className="notification-time">{notification.time}</div>
+                                        </div>
+                                        <button className="notification-close" onClick={() => removeNotification(notification.id)}>
+                                            <i className="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div className="notification-body">{notification.message}</div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </li>
+                {session && (
+                    <>
+                        <li style={{borderLeft: '1px solid var(--border-color)', paddingLeft: '15px', marginLeft: '15px'}}>
+                            <i className="fas fa-user-circle"></i> {session.name}
+                        </li>
+                        <li>
+                            <button 
+                                onClick={() => logout()}
+                                style={{
+                                    background: 'linear-gradient(135deg, var(--accent-color), #00b8e6)',
+                                    color: 'var(--primary-bg)',
+                                    border: 'none',
+                                    padding: '8px 15px',
+                                    borderRadius: '8px',
+                                    cursor: 'pointer',
+                                    fontWeight: '600',
+                                    transition: 'all 0.3s ease'
+                                }}
+                            >
+                                <i className="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </li>
+                    </>
+                )}
             </ul>
         </nav>
     );

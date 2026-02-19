@@ -1,0 +1,122 @@
+[
+  {
+    "id": "VL-001",
+    "vehicleId": "KA-01-AB-1234",
+    "category": "Bikes",
+    "reason": "No helmet",
+    "date": "2024-01-15",
+    "time": "09:30",
+    "location": "Main Road",
+    "status": "pending"
+  },
+  {
+    "id": "VL-002",
+    "vehicleId": "KA-02-CD-5678",
+    "category": "Bikes",
+    "reason": "Signal jumping",
+    "date": "2024-01-15",
+    "time": "10:15",
+    "location": "Traffic Light Junction",
+    "status": "pending"
+  },
+  {
+    "id": "VL-003",
+    "vehicleId": "KA-64-EF-9012",
+    "category": "Bikes",
+    "reason": "Over-speeding in low-speed area",
+    "date": "2024-01-15",
+    "time": "11:45",
+    "location": "School Zone",
+    "status": "resolved"
+  },
+  {
+    "id": "VL-004",
+    "vehicleId": "KA-01-GH-3456",
+    "category": "Autos",
+    "reason": "Illegal U-turn",
+    "date": "2024-01-14",
+    "time": "14:20",
+    "location": "Main Bazaar",
+    "status": "pending"
+  },
+  {
+    "id": "VL-005",
+    "vehicleId": "KA-02-IJ-7890",
+    "category": "Autos",
+    "reason": "No permit",
+    "date": "2024-01-14",
+    "time": "15:30",
+    "location": "City Center",
+    "status": "pending"
+  },
+  {
+    "id": "VL-006",
+    "vehicleId": "KA-64-KL-2345",
+    "category": "Autos",
+    "reason": "Signal jumping",
+    "date": "2024-01-14",
+    "time": "16:45",
+    "location": "Silk Board",
+    "status": "resolved"
+  },
+  {
+    "id": "VL-007",
+    "vehicleId": "KA-01-MN-6789",
+    "category": "Cars",
+    "reason": "Over-speeding",
+    "date": "2024-01-13",
+    "time": "09:15",
+    "location": "Highway",
+    "status": "pending"
+  },
+  {
+    "id": "VL-008",
+    "vehicleId": "KA-02-OP-0123",
+    "category": "Cars",
+    "reason": "Parking violation",
+    "date": "2024-01-13",
+    "time": "10:30",
+    "location": "No Parking Zone",
+    "status": "pending"
+  },
+  {
+    "id": "VL-009",
+    "vehicleId": "KA-64-QR-4567",
+    "category": "Cars",
+    "reason": "Broken headlight",
+    "date": "2024-01-13",
+    "time": "11:00",
+    "location": "Main Road",
+    "status": "resolved"
+  },
+  {
+    "id": "VL-010",
+    "vehicleId": "KA-01-ST-8901",
+    "category": "Trucks",
+    "reason": "Overload",
+    "date": "2024-01-12",
+    "time": "08:30",
+    "location": "Loading Zone",
+    "status": "pending"
+  },
+  {
+    "id": "VL-011",
+    "vehicleId": "KA-02-UV-2345",
+    "category": "Trucks",
+    "reason": "Illegal parking",
+    "date": "2024-01-12",
+    "time": "09:45",
+    "location": "Main Bazaar",
+    "status": "pending"
+  },
+  {
+    "id": "VL-012",
+    "vehicleId": "KA-64-WX-6789",
+    "category": "Trucks",
+    "reason": "Broken mirrors",
+    "date": "2024-01-12",
+    "time": "10:15",
+    "location": "Highway",
+    "status": "resolved"
+  }
+]

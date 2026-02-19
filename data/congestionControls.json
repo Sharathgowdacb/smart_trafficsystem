@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "area": "MG Road",
+    "controlled": true,
+    "controlled_at": "2026-02-18T17:52:41.902Z"
+  },
+  {
+    "id": 2,
+    "area": "Koramangala",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 3,
+    "area": "Indiranagar",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 4,
+    "area": "Electronic City",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 5,
+    "area": "Whitefield",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 6,
+    "area": "Hebbal",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 7,
+    "area": "Jayanagar",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 8,
+    "area": "Marathahalli",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 9,
+    "area": "JP Nagar",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 10,
+    "area": "Banashankari",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 11,
+    "area": "Silk Board",
+    "controlled": false,
+    "controlled_at": null
+  },
+  {
+    "id": 12,
+    "area": "Yelahanka",
+    "controlled": true,
+    "controlled_at": "2026-02-18T18:12:05.926Z"
+  }
+]

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traffic AI - Login</title>
+    <link rel="stylesheet" href="login-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Side - Animation & Branding -->
+        <div class="login-left">
+            <div class="branding">
+                <div class="logo">
+                    <i class="fas fa-traffic-light"></i>
+                </div>
+                <h1>Smart Traffic AI</h1>
+                <p class="tagline">Smart Roads • Safe Cities</p>
+            </div>
+            
+            <!-- Animated Background -->
+            <div class="animation-container">
+                <svg class="traffic-animation" viewBox="0 0 200 200">
+                    <!-- Road Lines -->
+                    <line x1="100" y1="0" x2="100" y2="200" stroke="#00d4ff" stroke-width="2" stroke-dasharray="10,10"/>
+                    
+                    <!-- Moving Car 1 -->
+                    <g class="car car-1">
+                        <rect x="85" y="30" width="30" height="15" rx="3" fill="#ffd700"/>
+                        <circle cx="92" cy="47" r="3" fill="#333"/>
+                        <circle cx="108" cy="47" r="3" fill="#333"/>
+                    </g>
+                    
+                    <!-- Moving Car 2 -->
+                    <g class="car car-2">
+                        <rect x="85" y="80" width="30" height="15" rx="3" fill="#ff4444"/>
+                        <circle cx="92" cy="97" r="3" fill="#333"/>
+                        <circle cx="108" cy="97" r="3" fill="#333"/>
+                    </g>
+                    
+                    <!-- Moving Car 3 -->
+                    <g class="car car-3">
+                        <rect x="85" y="130" width="30" height="15" rx="3" fill="#00ff88"/>
+                        <circle cx="92" cy="147" r="3" fill="#333"/>
+                        <circle cx="108" cy="147" r="3" fill="#333"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-map"></i>
+                    <span>Real-time Traffic Tracking</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-route"></i>
+                    <span>Smart Route Planning</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Safe & Secure</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Login Card -->
+        <div class="login-right">
+            <div class="login-card">
+                <h2>Welcome Back</h2>
+                <p class="login-subtitle">Sign in to your account</p>
+
+                <!-- Alert Messages -->
+                <div id="alertBox" class="alert-box"></div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="login-form">
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                placeholder="Enter your email" 
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                placeholder="Enter your password" 
+                                required
+                            >
+                            <button type="button" class="toggle-password" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Role Selector -->
+                    <div class="form-group">
+                        <label for="role">Login As</label>
+                        <div class="role-selector">
+                            <label class="role-option">
+                                <input type="radio" name="role" value="public" checked>
+                                <span class="role-label">
+                                    <i class="fas fa-user"></i> Public User
+                                </span>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="role" value="police">
+                                <span class="role-label">
+                                    <i class="fas fa-shield-alt"></i> Traffic Police
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="form-footer">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password">Forgot Password?</a>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button type="submit" class="login-btn">
+                        <span>Sign In</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Demo Users Hint -->
+                <div class="demo-users">
+                    <p class="demo-title">📋 Demo Credentials:</p>
+                    <div class="demo-item">
+                        <strong>Public:</strong> public@gmail.com / 1234
+                    </div>
+                    <div class="demo-item">
+                        <strong>Police:</strong> police@gmail.com / admin123
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Animation -->
+    <div id="successAnimation" class="success-animation">
+        <div class="success-content">
+            <div class="checkmark">✓</div>
+            <p>Login Successful!</p>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+</html>

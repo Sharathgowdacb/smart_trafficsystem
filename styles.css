@@ -86,6 +86,90 @@ body {
     background: var(--accent-color);
 }
 
+.notification-nav-item {
+    position: relative;
+}
+
+.notification-bell {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.notification-bell:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.25);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--danger-color);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+}
+
+.notification-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 360px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.8rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    z-index: 1200;
+}
+
+.notification-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+.notification-clear {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.notification-clear:hover {
+    color: var(--text-primary);
+}
+
+.notification-dropdown-empty {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    padding: 0.8rem 0.2rem;
+}
+
 /* Mobile Menu Toggle */
 .menu-toggle {
     display: none;
@@ -649,6 +733,12 @@ body {
 
     .nav-menu.active {
         display: flex;
+    }
+
+    .notification-dropdown {
+        position: static;
+        width: 100%;
+        margin-top: 0.8rem;
     }
 
     .menu-toggle {
