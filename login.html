@@ -151,8 +151,66 @@
                         <strong>Police:</strong> police@gmail.com / admin123
                     </div>
                 </div>
+
+                <!-- Feedback Button -->
+                <button type="button" class="feedback-btn" onclick="openFeedbackModal()">
+                    <i class="fas fa-comments"></i> Share Feedback
+                </button>
             </div>
         </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedbackModal" class="feedback-modal hidden">
+            <div class="feedback-modal-content">
+                <div class="feedback-modal-header">
+                    <h3><i class="fas fa-comments"></i> Share Your Feedback</h3>
+                    <button class="feedback-modal-close" onclick="closeFeedbackModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="feedbackForm" class="feedback-form" onsubmit="submitFeedback(event)">
+                    <div class="form-group">
+                        <label for="feedbackName">Your Name (Optional)</label>
+                        <input type="text" id="feedbackName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackEmail">Email (Optional)</label>
+                        <input type="email" id="feedbackEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackType">Feedback Type</label>
+                        <select id="feedbackType" required>
+                            <option value="">Select type...</option>
+                            <option value="bug">🐛 Bug Report</option>
+                            <option value="feature">✨ Feature Request</option>
+                            <option value="improvement">📈 Improvement Suggestion</option>
+                            <option value="praise">👍 Praise/Compliment</option>
+                            <option value="other">💬 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackRating">Rating</label>
+                        <div class="star-rating">
+                            <input type="hidden" id="feedbackRating" value="5">
+                            <div class="stars" id="starsContainer">
+                                <i class="fas fa-star" data-value="1"></i>
+                                <i class="fas fa-star" data-value="2"></i>
+                                <i class="fas fa-star" data-value="3"></i>
+                                <i class="fas fa-star" data-value="4"></i>
+                                <i class="fas fa-star" data-value="5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackMessage">Your Feedback</label>
+                        <textarea id="feedbackMessage" placeholder="Tell us what you think..." rows="5" required></textarea>
+                    </div>
+                    <div class="feedback-form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeFeedbackModal()">Cancel</button>
+                        <button type="submit" class="btn-primary">Submit Feedback</button>
+                    </div>
+                </form>
+                <div id="feedbackMessage" class="feedback-message hidden"></div>
     </div>
 
     <!-- Success Animation -->

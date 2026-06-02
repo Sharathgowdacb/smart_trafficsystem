@@ -80,6 +80,12 @@
         
         let currentPage = 'congestion';
         let emergencyMode = false;
+        let smartAlertTab = 'congestion';
+        let voiceRecognition = null;
+        let voiceListening = false;
+        let voiceLog = [];
+        let decisionPriorityFilter = 'all';
+        let decisionActionPlan = [];
         const SIGNALS = [
             { id: 'main-road', name: 'Main Road Signal' },
             { id: 'airport-rd', name: 'Airport Rd Signal' },
@@ -204,18 +210,17 @@
                             <i class="fas fa-shield-alt"></i> Police Dashboard
                         </div>
                         <div class="nav-items">
-                            <a href="#" class="nav-link ${currentPage === 'congestion' ? 'active' : ''}" onclick="setPage('congestion')">
-                                <i class="fas fa-traffic-light"></i> Congestion Control
-                            </a>
-                            <a href="#" class="nav-link ${currentPage === 'emergency' ? 'active' : ''}" onclick="setPage('emergency')">
-                                <i class="fas fa-ambulance"></i> Emergency Vehicles
-                                ${emergencyMode ? '<span class="badge-alert">ACTIVE</span>' : ''}
+                            <a href="#" class="nav-link ${currentPage === 'smart-alert' ? 'active' : ''}" onclick="setPage('smart-alert')">
+                                <i class="fas fa-bell"></i> Smart Alert System
                             </a>
                             <a href="#" class="nav-link ${currentPage === 'signals' ? 'active' : ''}" onclick="setPage('signals')">
                                 <i class="fas fa-sliders-h"></i> Signal Control
                             </a>
-                            <a href="#" class="nav-link ${currentPage === 'roadblock' ? 'active' : ''}" onclick="setPage('roadblock')">
-                                <i class="fas fa-ban"></i> Road Blocks
+                            <a href="#" class="nav-link ${currentPage === 'camera' ? 'active' : ''}" onclick="setPage('camera')">
+                                <i class="fas fa-video"></i> Camera Monitor
+                            </a>
+                            <a href="#" class="nav-link ${currentPage === 'decision' ? 'active' : ''}" onclick="setPage('decision')">
+                                <i class="fas fa-brain"></i> AI Decision Support
                             </a>
                             <a href="#" class="nav-link ${currentPage === 'violations' ? 'active' : ''}" onclick="setPage('violations')">
                                 <i class="fas fa-exclamation-triangle"></i> Violations
@@ -223,6 +228,9 @@
                             <a href="#" class="nav-link ${currentPage === 'profile' ? 'active' : ''}" onclick="setPage('profile')">
                                 <i class="fas fa-user-circle"></i> Profile
                             </a>
+                            <button class="feedback-btn-police" onclick="openPoliceFeedbackModal()">
+                                <i class="fas fa-comments"></i> Feedback
+                            </button>
                             <button class="logout-btn" onclick="logout()">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </button>
@@ -247,6 +255,11 @@
                                 <span class="stat-label">High Traffic Zones</span>
                                 <span class="stat-value">${policeData.congestionAreas.filter(a => a.traffic_level === 'High').length}</span>
                             </div>
+                            <div class="stat-card">
+                                <i class="fas fa-video"></i>
+                                <span class="stat-label">Camera Feeds</span>
+                                <span class="stat-value">${(policeData.signalControls.length || 0) + (policeData.congestionAreas.length || 0)}</span>
+                            </div>
                             <div class="stat-card alert-success">
                                 <i class="fas fa-check-circle"></i>
                                 <span class="stat-label">System Status</span>
@@ -258,16 +271,29 @@
                     ${renderPageContent()}
                 </div>
             `;
+
+            if (currentPage === 'congestion' || currentPage === 'camera' || currentPage === 'smart-alert') {
+                requestAnimationFrame(() => {
+                    initVoiceCommandUI();
+                });
+            }
+
         }
 
         function renderPageContent() {
             switch(currentPage) {
+                case 'smart-alert':
+                    return renderSmartAlertSystem();
                 case 'congestion':
                     return renderCongestionControl();
                 case 'emergency':
                     return renderEmergencyVehicles();
                 case 'signals':
                     return renderSignalControl();
+                case 'camera':
+                    return renderCameraMonitor();
+                case 'decision':
+                    return renderDecisionSupport();
                 case 'roadblock':
                     return renderRoadBlocks();
                 case 'violations':
@@ -277,6 +303,34 @@
                 default:
                     return '';
             }
+        }
+
+        function renderSmartAlertSystem() {
+            return `
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-bell"></i> Smart Alert System</h2>
+                    </div>
+                    <div class="smart-tabs">
+                        <button class="smart-tab ${smartAlertTab === 'congestion' ? 'active' : ''}" onclick="setSmartAlertTab('congestion')">
+                            <i class="fas fa-traffic-light"></i> Congestion
+                        </button>
+                        <button class="smart-tab ${smartAlertTab === 'emergency' ? 'active' : ''}" onclick="setSmartAlertTab('emergency')">
+                            <i class="fas fa-ambulance"></i> Emergency
+                        </button>
+                        <button class="smart-tab ${smartAlertTab === 'roadblock' ? 'active' : ''}" onclick="setSmartAlertTab('roadblock')">
+                            <i class="fas fa-ban"></i> Road Blocks
+                        </button>
+                    </div>
+                    <div class="smart-tab-content">
+                        ${smartAlertTab === 'congestion'
+                            ? renderCongestionControl()
+                            : smartAlertTab === 'emergency'
+                                ? renderEmergencyVehicles()
+                                : renderRoadBlocks()}
+                    </div>
+                </div>
+            `;
         }
 
         function renderProfileManagement() {
@@ -332,9 +386,10 @@
                             <i class="fas fa-rotate"></i> Reset Controls
                         </button>
                     </div>
+                    ${renderVoiceCommandPanel('Control traffic with quick spoken actions.')}
                     <div class="cards-grid">
                         ${policeData.congestionAreas.map((area, idx) => `
-                            <div class="card emergency-card">
+                            <div class="card emergency-card congestion-card" data-area="${escapeHtml(area.area.toLowerCase())}">
                                 <div class="card-header">
                                     <h3>${area.area}</h3>
                                     <span class="traffic-badge traffic-${area.traffic_level.toLowerCase()}">
@@ -353,6 +408,85 @@
                             </div>
                         `).join('')}
                     </div>
+                </div>
+            `;
+        }
+
+        function renderCameraMonitor() {
+            const cameraFeeds = buildCameraFeeds();
+            return `
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-video"></i> Camera Monitor</h2>
+                        <button class="toggle-btn" onclick="loadPoliceData()">
+                            <i class="fas fa-rotate"></i> Refresh Feeds
+                        </button>
+                    </div>
+                    ${renderVoiceCommandPanel('Access live feeds and control signals by voice.')}
+                    <div class="camera-summary">
+                        <div class="camera-summary-card">
+                            <span>Signal Cameras</span>
+                            <strong>${policeData.signalControls.length}</strong>
+                        </div>
+                        <div class="camera-summary-card">
+                            <span>Traffic Area Cameras</span>
+                            <strong>${policeData.congestionAreas.length}</strong>
+                        </div>
+                        <div class="camera-summary-card">
+                            <span>Active Feeds</span>
+                            <strong>${cameraFeeds.filter(feed => feed.status === 'Live').length}</strong>
+                        </div>
+                    </div>
+                    <div class="camera-grid">
+                        ${cameraFeeds.map(feed => `
+                            <div class="camera-card" data-camera="${escapeHtml(feed.name.toLowerCase())}">
+                                <div class="camera-card-header">
+                                    <div>
+                                        <h3>${escapeHtml(feed.name)}</h3>
+                                        <span class="camera-location"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(feed.location)}</span>
+                                    </div>
+                                    <span class="camera-status ${feed.status === 'Live' ? 'live' : 'standby'}">${feed.status}</span>
+                                </div>
+                                <div class="camera-body">
+                                    <div class="camera-feed">
+                                        <i class="fas fa-camera"></i>
+                                        <span>${feed.type} Feed</span>
+                                    </div>
+                                    <p>${escapeHtml(feed.description)}</p>
+                                </div>
+                                <div class="camera-actions">
+                                    <button onclick="openCameraFeed('${feed.id}')"><i class="fas fa-play"></i> Open Feed</button>
+                                    ${feed.signalId ? `
+                                        <button class="secondary" onclick="setSignalState('${feed.signalId}', 'red')"><i class="fas fa-circle"></i> Stop Signal</button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="camera-response" class="camera-response">Select a feed to view details.</div>
+                </div>
+            `;
+        }
+
+        function renderVoiceCommandPanel(description) {
+            return `
+                <div class="voice-command-panel">
+                    <div class="voice-header">
+                        <div>
+                            <h3><i class="fas fa-microphone-alt"></i> Voice Command</h3>
+                            <p>${escapeHtml(description)}</p>
+                        </div>
+                        <button class="voice-toggle-btn ${voiceListening ? 'active' : ''}" onclick="toggleVoiceCommand()">
+                            <i class="fas fa-microphone"></i> ${voiceListening ? 'Listening...' : 'Start'}
+                        </button>
+                    </div>
+                    <div class="voice-status-row">
+                        <span class="voice-status-label">Status</span>
+                        <span id="voice-status" class="voice-status">${voiceListening ? 'Listening' : 'Idle'}</span>
+                    </div>
+                    <div class="voice-example">Try: "Show congestion in Whitefield", "Deploy patrol to MG Road", or "Open camera at CBD signal"</div>
+                    <div id="voice-response" class="voice-response">Awaiting command...</div>
+                    <div id="voice-log" class="voice-log"></div>
                 </div>
             `;
         }
@@ -445,6 +579,273 @@
             `;
         }
 
+        function renderDecisionSupport() {
+            const recommendations = buildDecisionRecommendations();
+            const insights = buildDecisionInsights();
+            const incidents = buildIncidentPriorityList();
+            const visibleIncidents = decisionPriorityFilter === 'all'
+                ? incidents
+                : incidents.filter(item => item.priority === decisionPriorityFilter);
+
+            return `
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-brain"></i> AI Decision Support System</h2>
+                        <button class="toggle-btn" onclick="loadPoliceData()">
+                            <i class="fas fa-rotate"></i> Refresh Insights
+                        </button>
+                    </div>
+
+                    <div class="decision-metrics">
+                        <div class="decision-metric-card">
+                            <span>City Risk Score</span>
+                            <strong>${insights.riskScore}/100</strong>
+                        </div>
+                        <div class="decision-metric-card">
+                            <span>Model Confidence</span>
+                            <strong>${insights.confidence}%</strong>
+                        </div>
+                        <div class="decision-metric-card">
+                            <span>Expected Clearance ETA</span>
+                            <strong>${escapeHtml(insights.clearanceEta)}</strong>
+                        </div>
+                        <div class="decision-metric-card">
+                            <span>Suggested Officers</span>
+                            <strong>${insights.recommendedOfficers}</strong>
+                        </div>
+                    </div>
+
+                    <div class="decision-grid">
+                        <div class="decision-card">
+                            <h3><i class="fas fa-user-shield"></i> Deploy Police</h3>
+                            <ul>
+                                ${recommendations.deploy.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="decision-card">
+                            <h3><i class="fas fa-ban"></i> Road Block Suggestions</h3>
+                            <ul>
+                                ${recommendations.block.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="decision-card">
+                            <h3><i class="fas fa-stopwatch"></i> Signal Timing Changes</h3>
+                            <ul>
+                                ${recommendations.signals.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="decision-priority-panel">
+                        <div class="decision-priority-header">
+                            <h3><i class="fas fa-layer-group"></i> AI Incident Priority Queue</h3>
+                            <div class="decision-priority-actions">
+                                <select onchange="setDecisionPriorityFilter(this.value)">
+                                    <option value="all" ${decisionPriorityFilter === 'all' ? 'selected' : ''}>All Priorities</option>
+                                    <option value="high" ${decisionPriorityFilter === 'high' ? 'selected' : ''}>High</option>
+                                    <option value="medium" ${decisionPriorityFilter === 'medium' ? 'selected' : ''}>Medium</option>
+                                    <option value="low" ${decisionPriorityFilter === 'low' ? 'selected' : ''}>Low</option>
+                                </select>
+                                <button class="toggle-btn" onclick="generateDecisionActionPlan()">
+                                    <i class="fas fa-wand-magic-sparkles"></i> Generate 30-min Plan
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="decision-incident-list">
+                            ${visibleIncidents.length
+                                ? visibleIncidents.map(item => `
+                                    <div class="decision-incident-item">
+                                        <div class="decision-incident-title-row">
+                                            <strong>${escapeHtml(item.title)}</strong>
+                                            <span class="priority-badge ${item.priority}">${item.priority.toUpperCase()}</span>
+                                        </div>
+                                        <div class="decision-incident-detail">${escapeHtml(item.detail)}</div>
+                                        <div class="decision-incident-meta">
+                                            <span><i class="fas fa-bolt"></i> ${escapeHtml(item.action)}</span>
+                                            <span><i class="fas fa-clock"></i> ETA ${escapeHtml(item.eta)}</span>
+                                        </div>
+                                    </div>
+                                `).join('')
+                                : `<div class="decision-empty">No incidents for selected priority.</div>`}
+                        </div>
+
+                        <div class="decision-plan-box">
+                            <div class="decision-plan-header">
+                                <h4><i class="fas fa-clipboard-list"></i> Suggested Action Plan</h4>
+                                ${decisionActionPlan.length
+                                    ? `<button class="toggle-btn" onclick="clearDecisionActionPlan()"><i class="fas fa-trash"></i> Clear</button>`
+                                    : ''}
+                            </div>
+                            ${decisionActionPlan.length
+                                ? `<ul>${decisionActionPlan.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ul>`
+                                : '<p>Generate a 30-minute plan to get sequenced AI-driven actions.</p>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildDecisionRecommendations() {
+            const congestion = [...(policeData.congestionAreas || [])];
+            const sorted = congestion.sort((a, b) => {
+                const scoreA = getTrafficSeverityScore(a.traffic_level) * 100 + Number(a.vehicle_count || 0);
+                const scoreB = getTrafficSeverityScore(b.traffic_level) * 100 + Number(b.vehicle_count || 0);
+                return scoreB - scoreA;
+            });
+            const topAreas = sorted.slice(0, 4);
+
+            const deploy = topAreas.length
+                ? topAreas.slice(0, 3).map(area => {
+                    const unitCount = area.traffic_level === 'High' ? 2 : 1;
+                    return `${area.area}: deploy ${unitCount} patrol unit(s), monitor ${area.vehicle_count} vehicles.`;
+                })
+                : ['No critical congestion detected. Maintain current patrol routes.'];
+
+            const blockTargets = topAreas.filter(area => area.traffic_level === 'High' && !area.controlled);
+            const block = blockTargets.length
+                ? blockTargets.slice(0, 2).map(area => `${area.area}: consider partial road block to reduce incoming flow.`)
+                : ['No road blocks suggested at this time.'];
+
+            const signalTargets = topAreas.length
+                ? topAreas.slice(0, 3).map(area => {
+                    const boost = area.traffic_level === 'High' ? 20 : 10;
+                    return `${area.area}: increase green time by ${boost}s.`;
+                })
+                : ['Signal timings are stable; no changes required.'];
+
+            return {
+                deploy,
+                block,
+                signals: signalTargets
+            };
+        }
+
+        function getTrafficSeverityScore(level) {
+            const normalized = String(level || '').toLowerCase();
+            if (normalized === 'high') {
+                return 3;
+            }
+            if (normalized === 'medium') {
+                return 2;
+            }
+            return 1;
+        }
+
+        function buildDecisionInsights() {
+            const congestionAreas = policeData.congestionAreas || [];
+            const emergencyVehicles = policeData.emergencyVehicles || [];
+            const roadBlocks = policeData.roadBlocks || [];
+            const violations = policeData.violations || [];
+
+            const high = congestionAreas.filter(area => area.traffic_level === 'High').length;
+            const medium = congestionAreas.filter(area => area.traffic_level === 'Medium').length;
+            const uncontrolledHigh = congestionAreas.filter(area => area.traffic_level === 'High' && !area.controlled).length;
+            const unclearedEmergencyRoutes = emergencyVehicles.filter(vehicle => !vehicle.route_cleared).length;
+            const pendingViolations = violations.filter(item => item.status === 'pending').length;
+
+            const riskScore = Math.min(
+                100,
+                (high * 18) + (medium * 10) + (uncontrolledHigh * 12) + (unclearedEmergencyRoutes * 8) + (pendingViolations * 2) + (roadBlocks.length * 4)
+            );
+
+            const confidence = Math.max(
+                72,
+                95 - Math.min(20, (uncontrolledHigh * 3) + (unclearedEmergencyRoutes * 2))
+            );
+
+            let clearanceEta = '45-60 min';
+            if (riskScore < 35) {
+                clearanceEta = '15-25 min';
+            } else if (riskScore < 60) {
+                clearanceEta = '25-40 min';
+            }
+
+            const hotspots = high + medium;
+            const recommendedOfficers = Math.max(2, (high * 2) + medium + Math.ceil(unclearedEmergencyRoutes / 2));
+
+            return {
+                riskScore,
+                confidence,
+                clearanceEta,
+                hotspots,
+                recommendedOfficers
+            };
+        }
+
+        function buildIncidentPriorityList() {
+            const incidents = [];
+
+            (policeData.congestionAreas || []).forEach(area => {
+                const severity = getTrafficSeverityScore(area.traffic_level);
+                incidents.push({
+                    title: `${area.area} Congestion`,
+                    detail: `${area.vehicle_count} vehicles detected with ${area.traffic_level} intensity.`,
+                    priority: severity === 3 ? 'high' : severity === 2 ? 'medium' : 'low',
+                    eta: severity === 3 ? '10 min' : severity === 2 ? '15 min' : '20 min',
+                    action: area.controlled ? 'Maintain control patrol' : 'Deploy officers + tune signals',
+                    rank: severity * 100 + Number(area.vehicle_count || 0)
+                });
+            });
+
+            (policeData.emergencyVehicles || []).forEach(vehicle => {
+                if (!vehicle.route_cleared) {
+                    const isAmbulance = String(vehicle.vehicle_type || '').toLowerCase() === 'ambulance';
+                    incidents.push({
+                        title: `${vehicle.vehicle_type || 'Emergency'} route pending`,
+                        detail: `${vehicle.vehicle_id || 'Unknown vehicle'} to ${vehicle.destination || 'assigned destination'} has no clear corridor.`,
+                        priority: isAmbulance ? 'high' : 'medium',
+                        eta: isAmbulance ? '5 min' : '8 min',
+                        action: isAmbulance ? 'Clear corridor and hold cross-traffic' : 'Enable priority corridor',
+                        rank: isAmbulance ? 420 : 300
+                    });
+                }
+            });
+
+            const pendingViolations = (policeData.violations || []).filter(item => item.status === 'pending').slice(0, 3);
+            pendingViolations.forEach(item => {
+                incidents.push({
+                    title: `Violation hotspot: ${item.location}`,
+                    detail: `${item.category} - ${item.reason}`,
+                    priority: 'medium',
+                    eta: '20 min',
+                    action: 'Schedule patrol verification',
+                    rank: 180
+                });
+            });
+
+            return incidents
+                .sort((a, b) => b.rank - a.rank)
+                .slice(0, 10);
+        }
+
+        function setDecisionPriorityFilter(value) {
+            decisionPriorityFilter = value;
+            render();
+        }
+
+        function generateDecisionActionPlan() {
+            const incidents = buildIncidentPriorityList().slice(0, 3);
+            if (!incidents.length) {
+                decisionActionPlan = ['No active incidents. Continue baseline monitoring.'];
+                render();
+                return;
+            }
+
+            decisionActionPlan = [
+                `0-10 min: Dispatch units for ${incidents[0].title.toLowerCase()}.`,
+                incidents[1] ? `10-20 min: Execute ${incidents[1].action.toLowerCase()} near ${incidents[1].title.toLowerCase()}.` : '10-20 min: Keep route surveillance active on top hotspots.',
+                incidents[2] ? `20-30 min: Stabilize ${incidents[2].title.toLowerCase()} and confirm compliance.` : '20-30 min: Validate signal timing impact and clear pending queues.',
+                'Update command log and refresh AI insights after action cycle.'
+            ];
+            render();
+        }
+
+        function clearDecisionActionPlan() {
+            decisionActionPlan = [];
+            render();
+        }
+
         function renderViolations() {
             const categories = ['Bikes', 'Autos', 'Cars', 'Trucks'];
             const selectedCategory = document.getElementById('violation-category-filter')?.value || 'Bikes';
@@ -534,9 +935,339 @@
             `;
         }
 
+        function initVoiceCommandUI() {
+            updateVoicePanelStatus(voiceListening ? 'Listening' : 'Idle');
+            renderVoiceLog();
+        }
+
+        function getSpeechRecognition() {
+            return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+        }
+
+        function toggleVoiceCommand() {
+            if (!getSpeechRecognition()) {
+                updateVoicePanelStatus('Unavailable');
+                updateVoiceResponse('Voice recognition is not supported in this browser.');
+                return;
+            }
+
+            if (voiceListening) {
+                stopVoiceCommand();
+            } else {
+                startVoiceCommand();
+            }
+        }
+
+        function startVoiceCommand() {
+            const Recognition = getSpeechRecognition();
+            if (!Recognition) {
+                return;
+            }
+
+            if (!voiceRecognition) {
+                voiceRecognition = new Recognition();
+                voiceRecognition.lang = 'en-US';
+                voiceRecognition.interimResults = false;
+                voiceRecognition.maxAlternatives = 1;
+                voiceRecognition.continuous = true;
+                voiceRecognition.onresult = handleVoiceResult;
+                voiceRecognition.onerror = handleVoiceError;
+                voiceRecognition.onend = () => {
+                    if (voiceListening) {
+                        try {
+                            voiceRecognition.start();
+                        } catch (error) {
+                            updateVoicePanelStatus('Idle');
+                            voiceListening = false;
+                        }
+                    }
+                };
+            }
+
+            try {
+                voiceRecognition.start();
+                voiceListening = true;
+                updateVoicePanelStatus('Listening');
+                updateVoiceResponse('Listening for commands...');
+                render();
+            } catch (error) {
+                updateVoicePanelStatus('Idle');
+                updateVoiceResponse('Unable to start voice recognition.');
+            }
+        }
+
+        function stopVoiceCommand() {
+            if (voiceRecognition) {
+                voiceRecognition.stop();
+            }
+            voiceListening = false;
+            updateVoicePanelStatus('Idle');
+            updateVoiceResponse('Voice control stopped.');
+            render();
+        }
+
+        function handleVoiceResult(event) {
+            const lastResult = event.results[event.results.length - 1];
+            if (!lastResult || !lastResult[0]) {
+                return;
+            }
+            const transcript = lastResult[0].transcript.trim();
+            if (!transcript) {
+                return;
+            }
+            addVoiceLog(transcript);
+            parseVoiceCommand(transcript);
+        }
+
+        function handleVoiceError(event) {
+            updateVoicePanelStatus('Error');
+            updateVoiceResponse(`Voice error: ${event.error || 'unknown'}`);
+        }
+
+        function parseVoiceCommand(transcript) {
+            const message = transcript.toLowerCase();
+            const showMatchers = ['show congestion in', 'show congestion at', 'show congestion on'];
+            const deployMatchers = ['deploy patrol to', 'deploy patrol in', 'deploy patrol at'];
+            const cameraMatchers = ['open camera at', 'show camera at', 'camera at', 'open camera in'];
+            const signalMatchers = ['switch signal to', 'set signal to'];
+
+            for (const phrase of showMatchers) {
+                if (message.includes(phrase)) {
+                    const target = message.split(phrase)[1].trim();
+                    return showCongestionTarget(target, transcript);
+                }
+            }
+
+            for (const phrase of deployMatchers) {
+                if (message.includes(phrase)) {
+                    const target = message.split(phrase)[1].trim();
+                    return deployPatrolTarget(target, transcript);
+                }
+            }
+
+            for (const phrase of cameraMatchers) {
+                if (message.includes(phrase)) {
+                    const target = message.split(phrase)[1].trim();
+                    return openCameraByVoice(target, transcript);
+                }
+            }
+
+            for (const phrase of signalMatchers) {
+                if (message.includes(phrase)) {
+                    const remainder = message.split(phrase)[1].trim();
+                    return setSignalByVoice(remainder, transcript);
+                }
+            }
+
+            updateVoiceResponse(`Command not recognized: "${transcript}"`);
+        }
+
+        function showCongestionTarget(target, transcript) {
+            if (!target) {
+                updateVoiceResponse('Please say a location after "show congestion in".');
+                return;
+            }
+            currentPage = 'congestion';
+            render();
+            setTimeout(() => {
+                const card = findCongestionCard(target);
+                if (card) {
+                    focusCongestionCard(card);
+                    updateVoiceResponse(`Showing congestion for ${card.dataset.area}.`);
+                } else {
+                    updateVoiceResponse(`No congestion entry found for "${target}".`);
+                }
+            }, 120);
+        }
+
+        function deployPatrolTarget(target, transcript) {
+            if (!target) {
+                updateVoiceResponse('Please say a location after "deploy patrol to".');
+                return;
+            }
+            const area = findCongestionArea(target);
+            if (!area) {
+                updateVoiceResponse(`No congestion entry found for "${target}".`);
+                return;
+            }
+            if (area.controlled) {
+                updateVoiceResponse(`Patrol already active at ${area.area}.`);
+                return;
+            }
+            updateVoiceResponse(`Deploying patrol to ${area.area}...`);
+            setControlStatus(area.id);
+        }
+
+        function findCongestionArea(target) {
+            const normalized = target.toLowerCase();
+            return (policeData.congestionAreas || []).find(area =>
+                area.area.toLowerCase().includes(normalized)
+            );
+        }
+
+        function findCongestionCard(target) {
+            const normalized = target.toLowerCase();
+            const cards = Array.from(document.querySelectorAll('.congestion-card'));
+            return cards.find(card => card.dataset.area && card.dataset.area.includes(normalized));
+        }
+
+        function focusCongestionCard(card) {
+            card.classList.remove('voice-focus');
+            void card.offsetWidth;
+            card.classList.add('voice-focus');
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function buildCameraFeeds() {
+            const signalFeeds = (policeData.signalControls || []).map(signal => ({
+                id: `signal-${signal.id}`,
+                name: `${signal.name} Signal`,
+                location: signal.name,
+                type: 'Signal',
+                status: 'Live',
+                description: `Monitoring signal flow at ${signal.name}.`,
+                signalId: signal.id
+            }));
+
+            const trafficFeeds = (policeData.congestionAreas || []).map(area => ({
+                id: `area-${area.id}`,
+                name: `${area.area} Traffic`,
+                location: area.area,
+                type: 'Traffic',
+                status: area.traffic_level === 'High' ? 'Live' : 'Standby',
+                description: `${area.vehicle_count} vehicles detected with ${area.traffic_level} congestion.`
+            }));
+
+            return [...signalFeeds, ...trafficFeeds];
+        }
+
+        function openCameraFeed(feedId) {
+            const feeds = buildCameraFeeds();
+            const target = feeds.find(feed => feed.id === feedId);
+            if (!target) {
+                updateCameraResponse('Camera feed not found.');
+                return;
+            }
+            const card = document.querySelector(`[data-camera="${target.name.toLowerCase()}"]`);
+            if (card) {
+                card.classList.remove('voice-focus');
+                void card.offsetWidth;
+                card.classList.add('voice-focus');
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            updateCameraResponse(`Opened ${target.name} feed.`);
+        }
+
+        function openCameraByVoice(target, transcript) {
+            if (!target) {
+                updateVoiceResponse('Please say a camera location.');
+                return;
+            }
+            currentPage = 'camera';
+            render();
+            setTimeout(() => {
+                const card = findCameraCard(target);
+                if (card) {
+                    focusCameraCard(card);
+                    updateVoiceResponse(`Opening camera at ${card.dataset.camera}.`);
+                    updateCameraResponse(`Opened ${card.dataset.camera} feed.`);
+                } else {
+                    updateVoiceResponse(`No camera feed found for "${target}".`);
+                }
+            }, 140);
+        }
+
+        function findCameraCard(target) {
+            const normalized = target.toLowerCase();
+            const cards = Array.from(document.querySelectorAll('.camera-card'));
+            return cards.find(card => card.dataset.camera && card.dataset.camera.includes(normalized));
+        }
+
+        function focusCameraCard(card) {
+            card.classList.remove('voice-focus');
+            void card.offsetWidth;
+            card.classList.add('voice-focus');
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function setSignalByVoice(remainder, transcript) {
+            const parts = remainder.split(' at ');
+            if (parts.length < 2) {
+                updateVoiceResponse('Say "switch signal to [red|yellow|green] at [signal name]".');
+                return;
+            }
+            const state = parts[0].trim();
+            const target = parts.slice(1).join(' at ').trim();
+            if (!['red', 'yellow', 'green'].includes(state)) {
+                updateVoiceResponse('Signal state must be red, yellow, or green.');
+                return;
+            }
+            const signal = (policeData.signalControls || []).find(item =>
+                item.name.toLowerCase().includes(target.toLowerCase())
+            );
+            if (!signal) {
+                updateVoiceResponse(`Signal not found for "${target}".`);
+                return;
+            }
+            updateVoiceResponse(`Switching ${signal.name} to ${state}.`);
+            setSignalState(signal.id, state);
+        }
+
+        function updateCameraResponse(message) {
+            const responseEl = document.getElementById('camera-response');
+            if (responseEl) {
+                responseEl.textContent = message;
+            }
+        }
+
+        function updateVoicePanelStatus(statusText) {
+            const statusEl = document.getElementById('voice-status');
+            if (statusEl) {
+                statusEl.textContent = statusText;
+            }
+        }
+
+        function updateVoiceResponse(message) {
+            const responseEl = document.getElementById('voice-response');
+            if (responseEl) {
+                responseEl.textContent = message;
+            }
+        }
+
+        function addVoiceLog(command) {
+            voiceLog.unshift({
+                command,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            voiceLog = voiceLog.slice(0, 5);
+            renderVoiceLog();
+        }
+
+        function renderVoiceLog() {
+            const logEl = document.getElementById('voice-log');
+            if (!logEl) {
+                return;
+            }
+            if (voiceLog.length === 0) {
+                logEl.innerHTML = '<div class="voice-log-empty">No voice commands yet.</div>';
+                return;
+            }
+            logEl.innerHTML = voiceLog.map(entry => `
+                <div class="voice-log-entry">
+                    <span>${escapeHtml(entry.command)}</span>
+                    <span class="voice-log-time">${entry.time}</span>
+                </div>
+            `).join('');
+        }
+
 
         function setPage(page) {
             currentPage = page;
+            render();
+        }
+
+        function setSmartAlertTab(tab) {
+            smartAlertTab = tab;
             render();
         }
 
@@ -893,6 +1624,7 @@
                 render();
             }
         }, 5000);
+
     </script>
 
     <style>
@@ -1017,6 +1749,10 @@
             color: var(--text-primary);
         }
 
+        .nav-link .badge-alert {
+            margin-left: auto;
+        }
+
         .logout-btn {
             width: 100%;
             padding: 8px 15px;
@@ -1069,6 +1805,452 @@
             gap: 20px;
             margin-top: 20px;
         }
+
+        .smart-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .smart-tab {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .smart-tab.active {
+            background: rgba(255, 68, 68, 0.2);
+            border-color: rgba(255, 68, 68, 0.5);
+            color: #ffd1d1;
+        }
+
+        .smart-tab-content .dashboard-section {
+            margin-top: 0;
+        }
+
+
+        .decision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .decision-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .decision-metric-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .decision-metric-card span {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+        }
+
+        .decision-metric-card strong {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .decision-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+        }
+
+        .decision-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+        }
+
+        .decision-card ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--text-secondary);
+            display: grid;
+            gap: 8px;
+        }
+
+        .decision-priority-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .decision-priority-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .decision-priority-header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .decision-priority-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .decision-priority-actions select {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(0, 0, 0, 0.35);
+            color: var(--text-primary);
+        }
+
+        .decision-incident-list {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .decision-incident-item {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            padding: 12px;
+            display: grid;
+            gap: 6px;
+        }
+
+        .decision-incident-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .decision-incident-detail {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .decision-incident-meta {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .priority-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .priority-badge.high {
+            background: rgba(255, 68, 68, 0.22);
+            color: #ff8f8f;
+        }
+
+        .priority-badge.medium {
+            background: rgba(255, 214, 68, 0.22);
+            color: #ffd966;
+        }
+
+        .priority-badge.low {
+            background: rgba(68, 244, 68, 0.18);
+            color: #87f587;
+        }
+
+        .decision-plan-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .decision-plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .decision-plan-header h4 {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .decision-plan-box p {
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        .decision-plan-box ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--text-secondary);
+            display: grid;
+            gap: 6px;
+        }
+
+        .decision-empty {
+            color: var(--text-secondary);
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+
+        .voice-command-panel {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .camera-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .camera-summary-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: var(--text-secondary);
+        }
+
+        .camera-summary-card strong {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+        }
+
+        .camera-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+
+        .camera-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .camera-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .camera-card h3 {
+            margin: 0 0 6px 0;
+        }
+
+        .camera-location {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .camera-status {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .camera-status.live {
+            background: rgba(0, 255, 136, 0.2);
+            color: #5cffb0;
+        }
+
+        .camera-status.standby {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd76a;
+        }
+
+        .camera-body p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .camera-feed {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .camera-feed i {
+            color: var(--accent-color);
+        }
+
+        .camera-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .camera-actions button {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            background: linear-gradient(135deg, #00d4ff, #0077ff);
+            color: #fff;
+        }
+
+        .camera-actions button.secondary {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+        }
+
+        .camera-response {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+        }
+
+        .voice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .voice-header h3 {
+            margin: 0 0 6px 0;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+        }
+
+        .voice-header p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .voice-toggle-btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            background: rgba(0, 212, 255, 0.12);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .voice-toggle-btn.active {
+            background: rgba(255, 68, 68, 0.2);
+            border-color: rgba(255, 68, 68, 0.5);
+            box-shadow: 0 0 16px rgba(255, 68, 68, 0.35);
+        }
+
+        .voice-status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .voice-status {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .voice-example {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .voice-response {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .voice-log {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .voice-log-entry {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 6px;
+            padding: 6px 10px;
+        }
+
+        .voice-log-time {
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .voice-log-empty {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .congestion-card.voice-focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
 
         .card {
             background: var(--card-bg);
@@ -1466,6 +2648,354 @@
             background: #cc0000;
             box-shadow: 0 0 18px rgba(255, 68, 68, 0.4);
         }
+
+        /* Feedback Modal Styles for Police Dashboard */
+        .feedback-btn-police {
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.2), rgba(204, 0, 0, 0.15));
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            color: #ff4444;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .feedback-btn-police:hover {
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.3), rgba(204, 0, 0, 0.25));
+            border-color: #ff4444;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 68, 68, 0.2);
+        }
+
+        .police-feedback-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .police-feedback-modal.hidden {
+            display: none;
+        }
+
+        .police-feedback-modal-content {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #1a1f3a 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-width: 520px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(255, 68, 68, 0.2), 0 0 40px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+
+        .police-feedback-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 68, 68, 0.05);
+        }
+
+        .police-feedback-modal-header h3 {
+            color: #ff4444;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .police-feedback-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 5px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .police-feedback-close:hover {
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+        }
+
+        .police-feedback-form {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .police-feedback-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .police-feedback-field label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .police-feedback-field input,
+        .police-feedback-field select,
+        .police-feedback-field textarea {
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .police-feedback-field input:focus,
+        .police-feedback-field select:focus,
+        .police-feedback-field textarea:focus {
+            background: rgba(255, 68, 68, 0.1);
+            border-color: #ff4444;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 68, 68, 0.2);
+        }
+
+        .police-feedback-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .police-feedback-submit,
+        .police-feedback-cancel {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .police-feedback-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .police-feedback-submit {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: #fff;
+        }
+
+        .police-feedback-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 68, 68, 0.4);
+        }
+
+        .police-feedback-success {
+            padding: 30px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .police-feedback-success i {
+            font-size: 3rem;
+            color: var(--success-color);
+        }
+
+        .police-feedback-success p {
+            color: var(--success-color);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
     </style>
-</body>
-</html>
+</head>
+<body>
+    <div id="policeFeedbackModal" class="police-feedback-modal hidden">
+        <div class="police-feedback-modal-content">
+            <div class="police-feedback-modal-header">
+                <h3><i class="fas fa-comments"></i> Share Your Feedback</h3>
+                <button class="police-feedback-close" onclick="closePoliceFeedbackModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="policeFeedbackFormContainer">
+                <form id="policeFeedbackForm" class="police-feedback-form" onsubmit="submitPoliceFeedback(event)">
+                    <div class="police-feedback-field">
+                        <label for="policeFeedbackName">Your Name (Optional)</label>
+                        <input type="text" id="policeFeedbackName" placeholder="Enter your name">
+                    </div>
+                    <div class="police-feedback-field">
+                        <label for="policeFeedbackEmail">Email (Optional)</label>
+                        <input type="email" id="policeFeedbackEmail" placeholder="your@email.com">
+                    </div>
+                    <div class="police-feedback-field">
+                        <label for="policeFeedbackType">Feedback Type</label>
+                        <select id="policeFeedbackType" required>
+                            <option value="">Select type...</option>
+                            <option value="bug">🐛 Bug Report</option>
+                            <option value="feature">✨ Feature Request</option>
+                            <option value="improvement">📈 Improvement</option>
+                            <option value="praise">👍 Praise</option>
+                            <option value="other">💬 Other</option>
+                        </select>
+                    </div>
+                    <div class="police-feedback-field">
+                        <label>Rating</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="hidden" id="policeFeedbackRating" value="5">
+                            <i class="fas fa-star" data-value="1" onclick="setPoliceFeedbackRating(1)" style="cursor: pointer; color: rgba(255,215,0,0.3); font-size: 1.8rem;"></i>
+                            <i class="fas fa-star" data-value="2" onclick="setPoliceFeedbackRating(2)" style="cursor: pointer; color: rgba(255,215,0,0.3); font-size: 1.8rem;"></i>
+                            <i class="fas fa-star" data-value="3" onclick="setPoliceFeedbackRating(3)" style="cursor: pointer; color: rgba(255,215,0,0.3); font-size: 1.8rem;"></i>
+                            <i class="fas fa-star" data-value="4" onclick="setPoliceFeedbackRating(4)" style="cursor: pointer; color: rgba(255,215,0,0.3); font-size: 1.8rem;"></i>
+                            <i class="fas fa-star" data-value="5" onclick="setPoliceFeedbackRating(5)" style="cursor: pointer; color: #ffd700; font-size: 1.8rem; text-shadow: 0 0 5px rgba(255,215,0,0.5);"></i>
+                        </div>
+                    </div>
+                    <div class="police-feedback-field">
+                        <label for="policeFeedbackMessage">Your Feedback</label>
+                        <textarea id="policeFeedbackMessage" placeholder="Tell us what you think..." rows="5" required></textarea>
+                    </div>
+                    <div class="police-feedback-actions">
+                        <button type="button" class="police-feedback-cancel" onclick="closePoliceFeedbackModal()">Cancel</button>
+                        <button type="submit" class="police-feedback-submit">Submit Feedback</button>
+                    </div>
+                </form>
+                <div id="policeFeedbackMessage" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chart.js/4.4.0/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <!-- Polyfills for older browsers -->
+    <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
+    <script>
+        // ========== FEEDBACK FUNCTIONS ==========
+        function openPoliceFeedbackModal() {
+            document.getElementById('policeFeedbackModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePoliceFeedbackModal() {
+            document.getElementById('policeFeedbackModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function setPoliceFeedbackRating(value) {
+            document.getElementById('policeFeedbackRating').value = value;
+            const stars = document.querySelectorAll('#policeFeedbackModal .fa-star');
+            stars.forEach(star => {
+                const starValue = parseInt(star.getAttribute('data-value'));
+                if (starValue <= value) {
+                    star.style.color = '#ffd700';
+                    star.style.textShadow = '0 0 5px rgba(255,215,0,0.5)';
+                } else {
+                    star.style.color = 'rgba(255,215,0,0.3)';
+                    star.style.textShadow = 'none';
+                }
+            });
+        }
+
+        function submitPoliceFeedback(event) {
+            event.preventDefault();
+            
+            const session = getCurrentSession ? getCurrentSession() : { role: 'police', email: 'police@gmail.com' };
+            
+            const feedback = {
+                id: Date.now(),
+                name: document.getElementById('policeFeedbackName').value || 'Anonymous',
+                email: document.getElementById('policeFeedbackEmail').value || 'Not provided',
+                type: document.getElementById('policeFeedbackType').value,
+                rating: parseInt(document.getElementById('policeFeedbackRating').value),
+                message: document.getElementById('policeFeedbackMessage').value,
+                timestamp: new Date().toISOString(),
+                userRole: 'police',
+                userEmail: session ? session.email : 'police@gmail.com'
+            };
+
+            let allFeedback = JSON.parse(localStorage.getItem('allFeedback') || '[]');
+            allFeedback.push(feedback);
+            localStorage.setItem('allFeedback', JSON.stringify(allFeedback));
+
+            console.log('🎯 Police Feedback submitted:', feedback);
+
+            const formContainer = document.getElementById('policeFeedbackFormContainer');
+            const form = document.getElementById('policeFeedbackForm');
+            const msgEl = document.getElementById('policeFeedbackMessage');
+            
+            msgEl.innerHTML = '<div class="police-feedback-success"><i class="fas fa-check-circle"></i><p>Thank you for your feedback!</p></div>';
+            msgEl.style.display = 'block';
+            form.style.display = 'none';
+
+            setTimeout(() => {
+                closePoliceFeedbackModal();
+                form.style.display = 'block';
+                form.reset();
+                msgEl.style.display = 'none';
+                document.getElementById('policeFeedbackRating').value = '5';
+            }, 2000);
+
+            // Send to server if available
+            fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(feedback)
+            }).catch(() => console.log('Server endpoint not available'));
+        }
+
+        // Close feedback modal on background click
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('policeFeedbackModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        closePoliceFeedbackModal();
+                    }
+                });
+            }
+        });
+    </script>

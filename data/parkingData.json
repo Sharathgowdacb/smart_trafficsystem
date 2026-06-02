@@ -1,0 +1,272 @@
+[
+  {
+    "id": 1,
+    "name": "MG Road Central Parking",
+    "address": "MG Road, Bangalore - 560001",
+    "area": "MG Road",
+    "totalSlots": 120,
+    "availableSlots": 45,
+    "pricePerHour": 40
+  },
+  {
+    "id": 2,
+    "name": "MG Road Metro Parking",
+    "address": "Trinity Metro Station, MG Road - 560001",
+    "area": "MG Road",
+    "totalSlots": 85,
+    "availableSlots": 12,
+    "pricePerHour": 45
+  },
+  {
+    "id": 3,
+    "name": "Electronic City Hub",
+    "address": "Electronic City Phase 1, Bangalore - 560100",
+    "area": "Electronic City",
+    "totalSlots": 200,
+    "availableSlots": 156,
+    "pricePerHour": 30
+  },
+  {
+    "id": 4,
+    "name": "Electronic City Phase 2 Mall",
+    "address": "Electronic City Phase 2, Bangalore - 560100",
+    "area": "Electronic City",
+    "totalSlots": 250,
+    "availableSlots": 189,
+    "pricePerHour": 35
+  },
+  {
+    "id": 5,
+    "name": "Infosys Electronic City Parking",
+    "address": "Hosur Road, Electronic City - 560100",
+    "area": "Electronic City",
+    "totalSlots": 180,
+    "availableSlots": 98,
+    "pricePerHour": 30
+  },
+  {
+    "id": 6,
+    "name": "Koramangala Smart Park",
+    "address": "5th Block, Koramangala, Bangalore - 560095",
+    "area": "Koramangala",
+    "totalSlots": 85,
+    "availableSlots": 12,
+    "pricePerHour": 50
+  },
+  {
+    "id": 7,
+    "name": "Koramangala Forum Mall",
+    "address": "8th Block, Koramangala, Bangalore - 560095",
+    "area": "Koramangala",
+    "totalSlots": 210,
+    "availableSlots": 56,
+    "pricePerHour": 50
+  },
+  {
+    "id": 8,
+    "name": "Jigani Industrial Area Parking",
+    "address": "Jigani Industrial Area, Bangalore - 560105",
+    "area": "Jigani",
+    "totalSlots": 180,
+    "availableSlots": 142,
+    "pricePerHour": 25
+  },
+  {
+    "id": 9,
+    "name": "Jigani Electronic City Link",
+    "address": "Jigani-Bommasandra Main Road - 560105",
+    "area": "Jigani",
+    "totalSlots": 95,
+    "availableSlots": 67,
+    "pricePerHour": 20
+  },
+  {
+    "id": 10,
+    "name": "Bommasandra IT Park",
+    "address": "Bommasandra, Bangalore - 560099",
+    "area": "Bommasandra",
+    "totalSlots": 320,
+    "availableSlots": 245,
+    "pricePerHour": 30
+  },
+  {
+    "id": 11,
+    "name": "Bommasandra Industrial Area",
+    "address": "4th Phase, Bommasandra - 560099",
+    "area": "Bommasandra",
+    "totalSlots": 150,
+    "availableSlots": 78,
+    "pricePerHour": 25
+  },
+  {
+    "id": 12,
+    "name": "Whitefield Tech Park",
+    "address": "Whitefield Main Road, Bangalore - 560066",
+    "area": "Whitefield",
+    "totalSlots": 300,
+    "availableSlots": 267,
+    "pricePerHour": 35
+  },
+  {
+    "id": 13,
+    "name": "Whitefield ITPL Parking",
+    "address": "ITPL Main Road, Whitefield - 560066",
+    "area": "Whitefield",
+    "totalSlots": 280,
+    "availableSlots": 145,
+    "pricePerHour": 40
+  },
+  {
+    "id": 14,
+    "name": "Indiranagar Metro Station",
+    "address": "100 Feet Road, Indiranagar, Bangalore - 560038",
+    "area": "Indiranagar",
+    "totalSlots": 95,
+    "availableSlots": 23,
+    "pricePerHour": 45
+  },
+  {
+    "id": 15,
+    "name": "Indiranagar CMH Road",
+    "address": "CMH Road, Indiranagar - 560038",
+    "area": "Indiranagar",
+    "totalSlots": 75,
+    "availableSlots": 8,
+    "pricePerHour": 40
+  },
+  {
+    "id": 16,
+    "name": "JP Nagar Metro Parking",
+    "address": "JP Nagar 4th Phase, Bangalore - 560078",
+    "area": "JP Nagar",
+    "totalSlots": 150,
+    "availableSlots": 88,
+    "pricePerHour": 25
+  },
+  {
+    "id": 17,
+    "name": "JP Nagar Shopping Complex",
+    "address": "24th Main Road, JP Nagar - 560078",
+    "area": "JP Nagar",
+    "totalSlots": 110,
+    "availableSlots": 45,
+    "pricePerHour": 30
+  },
+  {
+    "id": 18,
+    "name": "Hebbal Flyover Parking",
+    "address": "Hebbal, Bangalore - 560024",
+    "area": "Hebbal",
+    "totalSlots": 175,
+    "availableSlots": 3,
+    "pricePerHour": 30
+  },
+  {
+    "id": 19,
+    "name": "Hebbal Lake View Parking",
+    "address": "Outer Ring Road, Hebbal - 560024",
+    "area": "Hebbal",
+    "totalSlots": 125,
+    "availableSlots": 56,
+    "pricePerHour": 25
+  },
+  {
+    "id": 20,
+    "name": "Bannerghatta Road Plaza",
+    "address": "Bannerghatta Road, Bangalore - 560076",
+    "area": "Bannerghatta Road",
+    "totalSlots": 110,
+    "availableSlots": 74,
+    "pricePerHour": 35
+  },
+  {
+    "id": 21,
+    "name": "Bannerghatta Zoo Parking",
+    "address": "Near Bannerghatta National Park - 560076",
+    "area": "Bannerghatta Road",
+    "totalSlots": 200,
+    "availableSlots": 156,
+    "pricePerHour": 20
+  },
+  {
+    "id": 22,
+    "name": "BTM Layout Metro Station",
+    "address": "BTM Layout 2nd Stage - 560076",
+    "area": "BTM Layout",
+    "totalSlots": 140,
+    "availableSlots": 67,
+    "pricePerHour": 30
+  },
+  {
+    "id": 23,
+    "name": "BTM Layout Silk Board",
+    "address": "Silk Board Junction, BTM - 560076",
+    "area": "BTM Layout",
+    "totalSlots": 95,
+    "availableSlots": 15,
+    "pricePerHour": 35
+  },
+  {
+    "id": 24,
+    "name": "HSR Layout Sector 1",
+    "address": "27th Main Road, HSR Layout - 560102",
+    "area": "HSR Layout",
+    "totalSlots": 130,
+    "availableSlots": 89,
+    "pricePerHour": 35
+  },
+  {
+    "id": 25,
+    "name": "HSR Layout BDA Complex",
+    "address": "Somasundarapalya, HSR Layout - 560102",
+    "area": "HSR Layout",
+    "totalSlots": 160,
+    "availableSlots": 123,
+    "pricePerHour": 30
+  },
+  {
+    "id": 26,
+    "name": "Marathahalli Outer Ring Road",
+    "address": "Marathahalli Bridge, ORR - 560037",
+    "area": "Marathahalli",
+    "totalSlots": 185,
+    "availableSlots": 34,
+    "pricePerHour": 35
+  },
+  {
+    "id": 27,
+    "name": "Marathahalli HAL Parking",
+    "address": "HAL Old Airport Road - 560037",
+    "area": "Marathahalli",
+    "totalSlots": 145,
+    "availableSlots": 78,
+    "pricePerHour": 30
+  },
+  {
+    "id": 28,
+    "name": "Jayanagar 4th Block Shopping",
+    "address": "4th Block, Jayanagar - 560011",
+    "area": "Jayanagar",
+    "totalSlots": 105,
+    "availableSlots": 23,
+    "pricePerHour": 35
+  },
+  {
+    "id": 29,
+    "name": "Jayanagar Metro Complex",
+    "address": "9th Block, Jayanagar - 560011",
+    "area": "Jayanagar",
+    "totalSlots": 175,
+    "availableSlots": 89,
+    "pricePerHour": 30
+  },
+  {
+    "id": 30,
+    "name": "Malleshwaram Market Parking",
+    "address": "Sampige Road, Malleshwaram - 560003",
+    "area": "Malleshwaram",
+    "totalSlots": 90,
+    "availableSlots": 12,
+    "pricePerHour": 40
+  }
+]

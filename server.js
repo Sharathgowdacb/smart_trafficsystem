@@ -8,12 +8,14 @@ const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const PROFILES_FILE = path.join(DATA_DIR, 'policeProfiles.json');
+const USER_PROFILES_FILE = path.join(DATA_DIR, 'userProfilesData.json');
 const EMERGENCY_FILE = path.join(DATA_DIR, 'emergencyData.json');
 const TRAFFIC_FILE = path.join(DATA_DIR, 'trafficData.json');
 const CONGESTION_FILE = path.join(DATA_DIR, 'congestionControls.json');
 const SIGNAL_FILE = path.join(DATA_DIR, 'signalControls.json');
 const ROADBLOCK_FILE = path.join(DATA_DIR, 'roadBlocks.json');
 const VIOLATION_FILE = path.join(DATA_DIR, 'violationData.json');
+const PARKING_FILE = path.join(DATA_DIR, 'parkingData.json');
 
 const DEFAULT_SIGNALS = [
     { id: 'main-road', name: 'Main Road Signal' },
@@ -228,6 +230,7 @@ function normalizeSignalControls(controls) {
     return { normalizedSignals: result, hasUpdates };
 }
 
+
 app.get('/api/police-profile/:userId', async (req, res) => {
     try {
         const userId = Number(req.params.userId);
@@ -295,6 +298,16 @@ app.put('/api/police-profile/:userId', async (req, res) => {
     } catch (error) {
         console.error('Error updating police profile:', error);
         return res.status(500).json({ message: 'Failed to update police profile' });
+    }
+});
+
+app.get('/api/parking-slots', async (req, res) => {
+    try {
+        const parkingData = await readJson(PARKING_FILE);
+        return res.json(parkingData);
+    } catch (error) {
+        console.error('Error loading parking data:', error);
+        return res.status(500).json({ message: 'Failed to load parking data' });
     }
 });
 
@@ -606,6 +619,287 @@ app.put('/api/traffic-violations/:id/status', async (req, res) => {
     } catch (error) {
         console.error('Error updating violation status:', error);
         return res.status(500).json({ message: 'Failed to update violation status' });
+    }
+});
+
+// ========== FEEDBACK API ==========
+const FEEDBACK_FILE = path.join(DATA_DIR, 'feedbackData.json');
+
+app.post('/api/feedback', async (req, res) => {
+    try {
+        const feedback = req.body;
+        
+        if (!feedback || !feedback.message) {
+            return res.status(400).json({ message: 'Invalid feedback data' });
+        }
+
+        let feedbackList = [];
+        try {
+            feedbackList = await readJson(FEEDBACK_FILE);
+        } catch {
+            feedbackList = [];
+        }
+
+        if (!Array.isArray(feedbackList)) {
+            feedbackList = [];
+        }
+
+        const newFeedback = {
+            id: feedback.id || Date.now(),
+            name: String(feedback.name || 'Anonymous'),
+            email: String(feedback.email || 'Not provided'),
+            type: String(feedback.type || 'other'),
+            rating: parseInt(feedback.rating) || 5,
+            message: String(feedback.message),
+            timestamp: feedback.timestamp || new Date().toISOString(),
+            userRole: String(feedback.userRole || 'guest'),
+            userEmail: String(feedback.userEmail || 'guest')
+        };
+
+        feedbackList.push(newFeedback);
+        await writeJson(FEEDBACK_FILE, feedbackList);
+
+        console.log('📝 Feedback received:', newFeedback);
+        return res.status(201).json({ message: 'Thank you for your feedback!', feedback: newFeedback });
+    } catch (error) {
+        console.error('Error submitting feedback:', error);
+        return res.status(500).json({ message: 'Failed to submit feedback' });
+    }
+});
+
+app.get('/api/feedback', async (req, res) => {
+    try {
+        let feedbackList = [];
+        try {
+            feedbackList = await readJson(FEEDBACK_FILE);
+        } catch {
+            feedbackList = [];
+        }
+
+        const limit = parseInt(req.query.limit) || 100;
+        const filtered = Array.isArray(feedbackList) ? feedbackList.slice(-limit) : [];
+
+        return res.json({
+            total: filtered.length,
+            feedback: filtered
+        });
+    } catch (error) {
+        console.error('Error fetching feedback:', error);
+        return res.status(500).json({ message: 'Failed to fetch feedback' });
+    }
+});
+
+app.get('/api/feedback/stats', async (req, res) => {
+    try {
+        let feedbackList = [];
+        try {
+            feedbackList = await readJson(FEEDBACK_FILE);
+        } catch {
+            feedbackList = [];
+        }
+
+        if (!Array.isArray(feedbackList)) {
+            feedbackList = [];
+        }
+
+        const byType = {};
+        let totalRating = 0;
+        
+        feedbackList.forEach(f => {
+            byType[f.type] = (byType[f.type] || 0) + 1;
+            totalRating += (parseInt(f.rating) || 5);
+        });
+
+        const avgRating = feedbackList.length > 0 ? (totalRating / feedbackList.length).toFixed(2) : 0;
+
+        return res.json({
+            total: feedbackList.length,
+            avgRating: parseFloat(avgRating),
+            byType
+        });
+    } catch (error) {
+        console.error('Error fetching feedback stats:', error);
+        return res.status(500).json({ message: 'Failed to fetch feedback stats' });
+    }
+});
+
+// User Profile APIs
+app.get('/api/user-profile/:userId', async (req, res) => {
+    try {
+        const userId = parseInt(req.params.userId);
+        console.log('[PROFILE] Loading profile for user:', userId);
+        
+        let profiles = await readJson(USER_PROFILES_FILE);
+        let profile = profiles.find(p => p.userId === userId);
+
+        if (!profile) {
+            // Get user info from users.json
+            const users = await readJson(USERS_FILE);
+            const user = users.find(u => u.id === userId);
+            
+            profile = {
+                userId: userId,
+                name: user ? user.name : 'User',
+                profilePhoto: '',
+                numberOfVehicles: 0,
+                vehicles: []
+            };
+
+            profiles.push(profile);
+            await writeJson(USER_PROFILES_FILE, profiles);
+        }
+
+        console.log('[PROFILE] Profile data:', profile);
+        res.json(profile);
+    } catch (error) {
+        console.error('[PROFILE] Error loading profile:', error);
+        res.status(500).json({ message: 'Failed to load profile' });
+    }
+});
+
+app.put('/api/user-profile/:userId', async (req, res) => {
+    try {
+        const userId = parseInt(req.params.userId);
+        const { name, numberOfVehicles, profilePhoto } = req.body;
+
+        console.log('[PROFILE] Updating profile for user:', userId);
+
+        let profiles = await readJson(USER_PROFILES_FILE);
+        let profile = profiles.find(p => p.userId === userId);
+
+        if (!profile) {
+            const users = await readJson(USERS_FILE);
+            const user = users.find(u => u.id === userId);
+            
+            profile = {
+                userId: userId,
+                name: user ? user.name : 'User',
+                profilePhoto: '',
+                numberOfVehicles: 0,
+                vehicles: []
+            };
+            profiles.push(profile);
+        }
+
+        if (name) profile.name = name;
+        if (numberOfVehicles !== undefined) profile.numberOfVehicles = numberOfVehicles;
+        if (profilePhoto !== undefined) profile.profilePhoto = profilePhoto;
+
+        await writeJson(USER_PROFILES_FILE, profiles);
+        console.log('[PROFILE] Profile updated successfully');
+        res.json(profile);
+    } catch (error) {
+        console.error('[PROFILE] Error updating profile:', error);
+        res.status(500).json({ message: 'Failed to update profile' });
+    }
+});
+
+app.post('/api/user-profile/:userId/vehicles', async (req, res) => {
+    try {
+        const userId = parseInt(req.params.userId);
+        const { vehicleId, vehicleType, make, model, registrationNumber } = req.body;
+
+        console.log('[PROFILE] Adding vehicle for user:', userId);
+
+        let profiles = await readJson(USER_PROFILES_FILE);
+        let profile = profiles.find(p => p.userId === userId);
+
+        if (!profile) {
+            const users = await readJson(USERS_FILE);
+            const user = users.find(u => u.id === userId);
+            profile = {
+                userId: userId,
+                name: user ? user.name : 'User',
+                profilePhoto: '',
+                numberOfVehicles: 0,
+                vehicles: []
+            };
+            profiles.push(profile);
+        }
+
+        const newVehicle = {
+            vehicleId: vehicleId,
+            vehicleType: vehicleType,
+            make: make || '',
+            model: model || '',
+            registrationNumber: registrationNumber || vehicleId,
+            documents: {}
+        };
+
+        profile.vehicles = profile.vehicles || [];
+        profile.vehicles.push(newVehicle);
+        profile.numberOfVehicles = profile.vehicles.length;
+
+        await writeJson(USER_PROFILES_FILE, profiles);
+        console.log('[PROFILE] Vehicle added successfully');
+        res.json(profile);
+    } catch (error) {
+        console.error('[PROFILE] Error adding vehicle:', error);
+        res.status(500).json({ message: 'Failed to add vehicle' });
+    }
+});
+
+app.delete('/api/user-profile/:userId/vehicles/:vehicleId', async (req, res) => {
+    try {
+        const userId = parseInt(req.params.userId);
+        const { vehicleId } = req.params;
+
+        console.log('[PROFILE] Deleting vehicle:', vehicleId, 'for user:', userId);
+
+        let profiles = await readJson(USER_PROFILES_FILE);
+        let profile = profiles.find(p => p.userId === userId);
+
+        if (profile && profile.vehicles) {
+            profile.vehicles = profile.vehicles.filter(v => v.vehicleId !== vehicleId);
+            profile.numberOfVehicles = profile.vehicles.length;
+            
+            await writeJson(USER_PROFILES_FILE, profiles);
+            console.log('[PROFILE] Vehicle deleted successfully');
+        }
+
+        res.json(profile);
+    } catch (error) {
+        console.error('[PROFILE] Error deleting vehicle:', error);
+        res.status(500).json({ message: 'Failed to delete vehicle' });
+    }
+});
+
+app.post('/api/user-profile/:userId/vehicles/:vehicleId/documents', async (req, res) => {
+    try {
+        const userId = parseInt(req.params.userId);
+        const { vehicleId } = req.params;
+        const { documentType, fileName, fileData, uploadDate, expiryDate } = req.body;
+
+        console.log('[PROFILE] Uploading document for vehicle:', vehicleId, 'type:', documentType);
+
+        let profiles = await readJson(USER_PROFILES_FILE);
+        let profile = profiles.find(p => p.userId === userId);
+
+        if (profile && profile.vehicles) {
+            let vehicle = profile.vehicles.find(v => v.vehicleId === vehicleId);
+            
+            if (vehicle) {
+                if (!vehicle.documents) {
+                    vehicle.documents = {};
+                }
+
+                vehicle.documents[documentType] = {
+                    fileName: fileName,
+                    uploadDate: uploadDate || new Date().toISOString().split('T')[0],
+                    expiryDate: expiryDate || '',
+                    verified: false,
+                    fileData: fileData // Store file data as base64
+                };
+
+                await writeJson(USER_PROFILES_FILE, profiles);
+                console.log('[PROFILE] Document uploaded successfully');
+            }
+        }
+
+        res.json(profile);
+    } catch (error) {
+        console.error('[PROFILE] Error uploading document:', error);
+        res.status(500).json({ message: 'Failed to upload document' });
     }
 });
 

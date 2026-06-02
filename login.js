@@ -226,3 +226,149 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// ========== FEEDBACK SYSTEM ==========
+
+// Open Feedback Modal
+function openFeedbackModal() {
+    const modal = document.getElementById('feedbackModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+// Close Feedback Modal
+function closeFeedbackModal() {
+    const modal = document.getElementById('feedbackModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Setup Star Rating
+function setupStarRating() {
+    const starsContainer = document.getElementById('starsContainer');
+    if (!starsContainer) return;
+
+    const stars = starsContainer.querySelectorAll('.fa-star');
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const value = this.getAttribute('data-value');
+            document.getElementById('feedbackRating').value = value;
+            
+            stars.forEach(s => s.classList.remove('active'));
+            for (let i = 0; i < value; i++) {
+                stars[i].classList.add('active');
+            }
+        });
+        
+        star.addEventListener('mouseover', function() {
+            const value = this.getAttribute('data-value');
+            stars.forEach(s => s.classList.remove('hover'));
+            for (let i = 0; i < value; i++) {
+                stars[i].classList.add('hover');
+            }
+        });
+    });
+    
+    starsContainer.addEventListener('mouseleave', function() {
+        stars.forEach(s => s.classList.remove('hover'));
+    });
+    
+    // Set initial active state (5 stars)
+    for (let i = 0; i < 5; i++) {
+        stars[i].classList.add('active');
+    }
+}
+
+// Submit Feedback
+function submitFeedback(event) {
+    event.preventDefault();
+    
+    const currentSession = getCurrentSession();
+    
+    const feedback = {
+        id: Date.now(),
+        name: document.getElementById('feedbackName').value || 'Anonymous',
+        email: document.getElementById('feedbackEmail').value || 'Not provided',
+        type: document.getElementById('feedbackType').value,
+        rating: parseInt(document.getElementById('feedbackRating').value),
+        message: document.getElementById('feedbackMessage').value,
+        timestamp: new Date().toISOString(),
+        userRole: currentSession ? currentSession.role : 'guest',
+        userEmail: currentSession ? currentSession.email : 'Not logged in'
+    };
+
+    // Store feedback in localStorage
+    let allFeedback = JSON.parse(localStorage.getItem('allFeedback') || '[]');
+    allFeedback.push(feedback);
+    localStorage.setItem('allFeedback', JSON.stringify(allFeedback));
+
+    console.log('🎯 Feedback submitted:', feedback);
+
+    // Show success message
+    const msgEl = document.getElementById('feedbackMessage');
+    const formEl = document.getElementById('feedbackForm');
+    
+    if (msgEl && formEl) {
+        msgEl.innerHTML = '<div class="success-msg"><i class="fas fa-check-circle"></i> Thank you for your feedback! We appreciate your input.</div>';
+        msgEl.classList.remove('hidden');
+        formEl.style.display = 'none';
+
+        setTimeout(() => {
+            closeFeedbackModal();
+            formEl.style.display = 'block';
+            formEl.reset();
+            msgEl.classList.add('hidden');
+            document.getElementById('feedbackRating').value = '5';
+            setupStarRating();
+        }, 2000);
+    }
+
+    // Also send to server if available
+    sendFeedbackToServer(feedback).catch(err => {
+        console.log('Local feedback storage successful (server unavailable)');
+    });
+}
+
+// Send Feedback to Server
+async function sendFeedbackToServer(feedback) {
+    try {
+        const response = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(feedback)
+        });
+        
+        if (response.ok) {
+            console.log('📤 Feedback sent to server successfully');
+        }
+    } catch (error) {
+        console.log('Server feedback endpoint not available - using localStorage');
+    }
+}
+
+// Initialize Feedback System
+function initializeFeedbackSystem() {
+    const feedbackModal = document.getElementById('feedbackModal');
+    if (feedbackModal) {
+        feedbackModal.addEventListener('click', function(e) {
+            if (e.target === feedbackModal) {
+                closeFeedbackModal();
+            }
+        });
+    }
+    setupStarRating();
+}
+
+// Add to DOM Content Loaded
+document.addEventListener('DOMContentLoaded', () => {
+    loadUsers();
+    setupEventListeners();
+    checkExistingSession();
+    initializeFeedbackSystem();
+});

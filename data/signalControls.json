@@ -3,24 +3,24 @@
     "id": "main-road",
     "name": "Main Road Signal",
     "state": "red",
-    "updated_at": "2026-02-19T05:39:06.347Z"
+    "updated_at": "2026-06-02T13:22:54.747Z"
   },
   {
     "id": "airport-rd",
     "name": "Airport Rd Signal",
-    "state": "red",
-    "updated_at": "2026-02-19T05:39:45.971Z"
+    "state": "yellow",
+    "updated_at": "2026-06-02T13:22:14.235Z"
   },
   {
     "id": "tech-park",
     "name": "Tech Park Signal",
-    "state": "green",
-    "updated_at": "2026-02-18T17:41:34.133Z"
+    "state": "yellow",
+    "updated_at": "2026-06-01T08:08:27.012Z"
   },
   {
     "id": "cbd",
     "name": "CBD Signal",
     "state": "green",
-    "updated_at": "2026-02-18T17:41:34.133Z"
+    "updated_at": "2026-06-01T08:08:25.670Z"
   }
 ]

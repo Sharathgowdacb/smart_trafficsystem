@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1001,
+    "name": "Raj Kumar",
+    "email": "raj@example.com",
+    "type": "feature",
+    "rating": 4,
+    "message": "Really love the route planner! Would be great to have offline maps.",
+    "timestamp": "2024-01-15T10:30:00Z",
+    "userRole": "public",
+    "userEmail": "public@gmail.com"
+  },
+  {
+    "id": 1002,
+    "name": "Priya Singh",
+    "email": "priya@example.com",
+    "type": "praise",
+    "rating": 5,
+    "message": "Excellent app! The women safety mode is very helpful and gives me peace of mind.",
+    "timestamp": "2024-01-15T11:15:00Z",
+    "userRole": "public",
+    "userEmail": "public@gmail.com"
+  },
+  {
+    "id": 1003,
+    "name": "Officer Mike",
+    "email": "officer@example.com",
+    "type": "improvement",
+    "rating": 4,
+    "message": "Police dashboard works well. Could use better real-time updates every 30 seconds.",
+    "timestamp": "2024-01-15T12:00:00Z",
+    "userRole": "police",
+    "userEmail": "police@gmail.com"
+  }
+]
